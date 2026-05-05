@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Physics Playground</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       TOP NAV
+  ═══════════════════════════════════════════ -->
+  <nav class="topnav">
+    <a href="javascript:history.back()" class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Back to portal
+    </a>
+    <div class="nav-title">
+      <span class="nav-dot"></span>
+      IMAGE PHYSICS PLAYGROUND
+      <span class="nav-dot"></span>
+    </div>
+    <div class="nav-status">
+      <span id="statusDot" class="status-dot idle"></span>
+      <span id="statusText">IDLE</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN LAYOUT
+  ═══════════════════════════════════════════ -->
+  <main class="app-layout">
+
+    <!-- LEFT PANEL: Upload + Controls -->
+    <aside class="control-panel">
+
+      <!-- Upload Section -->
+      <section class="panel-section" id="uploadSection">
+        <h2 class="section-title">
+          <span class="title-icon">⬆</span> UPLOAD IMAGE
+        </h2>
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-inner">
+            <div class="upload-icon">
+              <svg viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <polyline points="22,30 32,20 42,30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="32" y1="20" x2="32" y2="46" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="upload-label">Drop image here</p>
+            <p class="upload-sub">JPG / PNG</p>
+            <label class="upload-btn" for="fileInput">Choose File</label>
+            <input type="file" id="fileInput" accept="image/png,image/jpeg" hidden />
+          </div>
+        </div>
+        <div class="image-preview-wrap" id="previewWrap" style="display:none">
+          <img id="previewImg" alt="Preview" />
+          <div class="preview-info" id="previewInfo"></div>
+        </div>
+      </section>
+
+      <!-- Physics Mode Section -->
+      <section class="panel-section">
+        <h2 class="section-title">
+          <span class="title-icon">⚡</span> PHYSICS MODE
+        </h2>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn active" data-mode="gravity">
+            <span class="mode-icon">🌍</span>
+            <span class="mode-name">Gravity</span>
+          </button>
+          <button class="mode-btn" data-mode="explosion">
+            <span class="mode-icon">💥</span>
+            <span class="mode-name">Explosion</span>
+          </button>
+          <button class="mode-btn" data-mode="magnetic">
+            <span class="mode-icon">🧲</span>
+            <span class="mode-name">Magnetic</span>
+          </button>
+          <button class="mode-btn" data-mode="reconstruct">
+            <span class="mode-icon">🔮</span>
+            <span class="mode-name">Rebuild</span>
+          </button>
+          <button class="mode-btn" data-mode="vortex">
+            <span class="mode-icon">🌀</span>
+            <span class="mode-name">Vortex</span>
+          </button>
+          <button class="mode-btn" data-mode="wave">
+            <span class="mode-icon">〰</span>
+            <span class="mode-name">Wave</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="panel-section">
+        <h2 class="section-title">
+          <span class="title-icon">🎛</span> ACTIONS
+        </h2>
+        <div class="action-grid">
+          <button class="action-btn primary" id="btnExplode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            EXPLODE
+          </button>
+          <button class="action-btn" id="btnReset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.37"/></svg>
+            RESET
+          </button>
+          <button class="action-btn" id="btnFreeze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 7l-5-5-5 5"/><path d="M17 17l-5 5-5-5"/><path d="M2 12l5-5 5 5"/><path d="M22 12l-5-5-5 5"/></svg>
+            FREEZE
+          </button>
+          <button class="action-btn" id="btnScatter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            SCATTER
+          </button>
+        </div>
+      </section>
+
+      <!-- Sliders -->
+      <section class="panel-section">
+        <h2 class="section-title">
+          <span class="title-icon">⚙</span> PARAMETERS
+        </h2>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Particle Size</label>
+            <span class="slider-val" id="valParticleSize">3</span>
+          </div>
+          <input type="range" class="slider" id="particleSize" min="1" max="8" value="3" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Interaction Force</label>
+            <span class="slider-val" id="valInteraction">5</span>
+          </div>
+          <input type="range" class="slider" id="interactionStrength" min="1" max="10" value="5" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Gravity</label>
+            <span class="slider-val" id="valGravity">3</span>
+          </div>
+          <input type="range" class="slider" id="gravityForce" min="0" max="10" value="3" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Anim Speed</label>
+            <span class="slider-val" id="valSpeed">5</span>
+          </div>
+          <input type="range" class="slider" id="animSpeed" min="1" max="10" value="5" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Trail Length</label>
+            <span class="slider-val" id="valTrail">4</span>
+          </div>
+          <input type="range" class="slider" id="trailLength" min="0" max="10" value="4" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label>Particle Count %</label>
+            <span class="slider-val" id="valDensity">50</span>
+          </div>
+          <input type="range" class="slider" id="particleDensity" min="10" max="100" value="50" step="5" />
+        </div>
+      </section>
+
+      <!-- Visual Toggles -->
+      <section class="panel-section">
+        <h2 class="section-title">
+          <span class="title-icon">✨</span> VISUAL FX
+        </h2>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>Glow Effect</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="toggleGlow" checked />
+              <span class="toggle-track"></span>
+            </div>
+          </label>
+          <label class="toggle-item">
+            <span>Trails</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="toggleTrails" checked />
+              <span class="toggle-track"></span>
+            </div>
+          </label>
+          <label class="toggle-item">
+            <span>Mouse Repel</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="toggleRepel" checked />
+              <span class="toggle-track"></span>
+            </div>
+          </label>
+          <label class="toggle-item">
+            <span>Color Shift</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="toggleColorShift" />
+              <span class="toggle-track"></span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section class="panel-section stats-section">
+        <div class="stat-item">
+          <span class="stat-label">PARTICLES</span>
+          <span class="stat-val" id="statParticles">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">FPS</span>
+          <span class="stat-val" id="statFps">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">MODE</span>
+          <span class="stat-val" id="statMode">—</span>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CENTER: Canvas -->
+    <div class="canvas-container">
+      <div class="canvas-frame" id="canvasFrame">
+
+        <!-- Placeholder before image load -->
+        <div class="canvas-placeholder" id="canvasPlaceholder">
+          <div class="placeholder-inner">
+            <div class="placeholder-anim">
+              <div class="orb orb1"></div>
+              <div class="orb orb2"></div>
+              <div class="orb orb3"></div>
+            </div>
+            <p class="placeholder-text">Upload an image to<br/>begin the simulation</p>
+          </div>
+        </div>
+
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <!-- Canvas overlay info -->
+      <div class="canvas-info-bar">
+        <span id="canvasDims">—</span>
+        <span class="info-sep">|</span>
+        <span id="mousePos">x:— y:—</span>
+        <span class="info-sep">|</span>
+        <span id="currentMode">No mode</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       DESCRIPTION SECTION
+  ═══════════════════════════════════════════ -->
+  <footer class="description-section">
+    <div class="desc-grid">
+      <div class="desc-card">
+        <h3>🎯 About This App</h3>
+        <p>
+          <strong>Image Physics Playground</strong> is an interactive, browser-based multimedia application that
+          transforms any uploaded image into a living particle system. Each pixel cluster becomes an individual
+          particle with physical properties — position, velocity, and color — all animated in real time on an
+          HTML5 Canvas.
+        </p>
+      </div>
+      <div class="desc-card">
+        <h3>🛠 Technologies Used</h3>
+        <ul>
+          <li><strong>HTML5 Canvas (2D API)</strong> — real-time rendering of thousands of particles</li>
+          <li><strong>JavaScript (ES6+)</strong> — physics simulation, particle systems, animation loop</li>
+          <li><strong>requestAnimationFrame</strong> — smooth 60fps animation loop</li>
+          <li><strong>CSS3</strong> — custom UI, transitions, glow effects, responsive layout</li>
+          <li><strong>FileReader API</strong> — client-side image loading (no server)</li>
+        </ul>
+      </div>
+      <div class="desc-card">
+        <h3>🌊 Physics Modes</h3>
+        <ul>
+          <li><strong>Gravity</strong> — particles fall under simulated gravitational force</li>
+          <li><strong>Explosion</strong> — burst outward from the image center</li>
+          <li><strong>Magnetic</strong> — attracted toward the mouse cursor</li>
+          <li><strong>Reconstruct</strong> — spring-like return to original pixel positions</li>
+          <li><strong>Vortex</strong> — particles orbit in a spiral pattern</li>
+          <li><strong>Wave</strong> — sinusoidal wave displacement of particles</li>
+        </ul>
+      </div>
+      <div class="desc-card">
+        <h3>✨ Why It's Interactive & Multimedia</h3>
+        <p>
+          The application merges <strong>image processing</strong> (pixel sampling), <strong>real-time physics
+          simulation</strong>, and <strong>interactive user control</strong> into one seamless experience.
+          Users manipulate thousands of particles with their mouse, switch physics laws on the fly, and
+          watch their image dissolve and reform. Glow effects, particle trails, color shifting, and
+          explosion dynamics create a visually stunning "wow" effect suitable for a multimedia portfolio.
+        </p>
+      </div>
+    </div>
+    <p class="footer-credit">
+      Multimediálna Webová Služba — Časť B &nbsp;|&nbsp; 100% Client-Side &nbsp;|&nbsp; No Backend Required
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
