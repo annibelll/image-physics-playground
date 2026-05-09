@@ -1,320 +1,1243 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image Physics Playground</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMAGE PHYSICS PLAYGROUND</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#00d4ff;--purple:#b44fff;--bg:#050a12;
+  --panel:rgba(5,14,28,0.93);--border:rgba(0,212,255,0.17);
+  --text:#c8e8ff;--dim:#3a6080;--sw:310px;
+}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);
+  font-family:'Courier New','Consolas',monospace;overflow:hidden;user-select:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2);}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px;}
+
+#app{display:grid;grid-template-rows:auto 1fr;
+  grid-template-columns:var(--sw) minmax(0,1fr);width:100vw;height:100vh;min-height:0;}
+
+/* ── TOPBAR ── */
+#topbar{grid-column:1/-1;min-height:58px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:10px clamp(12px,2vw,22px);background:rgba(2,6,16,0.98);border-bottom:1px solid var(--border);position:relative;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,0.22);}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--purple),transparent);pointer-events:none;}
+#back-btn{position:static;z-index:1;min-height:36px;padding:8px 13px;border:1px solid rgba(0,212,255,0.45);border-radius:8px;background:rgba(3,10,22,0.88);color:var(--blue);font-family:'Courier New','Consolas',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 16px rgba(0,212,255,0.16),inset 0 0 16px rgba(0,212,255,0.03);backdrop-filter:blur(12px);transition:transform .15s,background .15s,box-shadow .15s,border-color .15s;white-space:nowrap;}
+#back-btn:hover{border-color:rgba(0,212,255,0.85);background:rgba(0,212,255,0.13);box-shadow:0 0 24px rgba(0,212,255,0.28),inset 0 0 20px rgba(0,212,255,0.06);transform:translateX(-2px);}
+.logo{min-width:0;font-family:'Arial Black','Impact',sans-serif;font-weight:900;font-size:clamp(11px,1.25vw,14px);letter-spacing:clamp(1.5px,.35vw,3px);background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stats{display:flex;align-items:center;justify-content:flex-end;gap:clamp(8px,1.6vw,18px);font-size:11px;color:var(--dim);white-space:nowrap;}
+.stats b{color:var(--blue);font-weight:normal;}
+.pill{padding:4px 12px;border:1px solid var(--purple);border-radius:999px;color:var(--purple);font-size:10px;letter-spacing:2px;text-transform:uppercase;background:rgba(180,79,255,0.07);white-space:nowrap;}
+
+/* ── SIDEBAR ── */
+#sidebar{background:var(--panel);border-right:1px solid var(--border);
+  overflow-y:auto;min-height:0;padding:14px;display:flex;flex-direction:column;gap:12px;
+  backdrop-filter:blur(16px);z-index:5;}
+.panel{background:rgba(0,18,40,0.7);border:1px solid var(--border);border-radius:5px;padding:14px;}
+.ptitle{font-family:'Arial Black','Impact',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blue);
+  margin-bottom:12px;text-transform:uppercase;border-bottom:1px solid rgba(0,212,255,0.12);padding-bottom:8px;}
+
+/* upload */
+#upload-zone{border:1px dashed rgba(0,212,255,0.35);border-radius:4px;padding:16px 10px;
+  text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,212,255,0.02);}
+#upload-zone:hover,#upload-zone.drag-over{border-color:var(--blue);
+  background:rgba(0,212,255,0.07);box-shadow:0 0 14px rgba(0,212,255,0.12);}
+#upload-zone .ico{font-size:24px;margin-bottom:5px;}
+#upload-zone p{font-size:11px;color:var(--dim);line-height:1.6;}
+#upload-zone strong{color:var(--blue);}
+#file-input{display:none;}
+.action-panel{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;}
+.rbtn{width:100%;min-height:38px;padding:9px 10px;border:1px solid rgba(0,212,255,0.35);border-radius:7px;background:linear-gradient(180deg,rgba(0,212,255,0.10),rgba(0,18,40,0.58));color:var(--blue);font-family:'Courier New','Consolas',monospace;font-size:11px;letter-spacing:1.6px;cursor:pointer;text-transform:uppercase;transition:transform .16s,background .16s,box-shadow .16s,border-color .16s,opacity .16s;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 14px rgba(0,212,255,0.035);}
+.rbtn:hover{border-color:rgba(0,212,255,0.75);background:rgba(0,212,255,0.15);box-shadow:0 0 16px rgba(0,212,255,0.2),inset 0 0 18px rgba(0,212,255,0.055);transform:translateY(-1px);}
+.rbtn:active{transform:translateY(0) scale(.99);}
+.rbtn:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* mode buttons */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.mbtn{padding:8px 4px;border:1px solid rgba(0,212,255,0.18);border-radius:3px;
+  background:rgba(0,18,40,0.5);color:var(--dim);font-family:'Courier New','Consolas',monospace;
+  font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .15s;
+  text-align:center;text-transform:uppercase;line-height:1.3;}
+.mbtn:hover{border-color:var(--blue);color:var(--blue);background:rgba(0,212,255,0.07);}
+.mbtn.active{border-color:var(--blue);color:#020c18;background:var(--blue);
+  box-shadow:0 0 12px rgba(0,212,255,0.45);}
+
+/* toggles */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 5px;
+  border-radius:3px;border:1px solid transparent;transition:all .15s;}
+.tog:hover{border-color:rgba(0,212,255,0.12);background:rgba(0,212,255,0.04);}
+.sw{width:34px;height:17px;border-radius:9px;background:rgba(0,212,255,0.1);
+  border:1px solid rgba(0,212,255,0.2);position:relative;flex-shrink:0;transition:all .2s;}
+.sw::after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;
+  background:var(--dim);top:2px;left:2px;transition:all .2s;}
+.tog.on .sw{background:rgba(0,212,255,0.25);border-color:var(--blue);box-shadow:0 0 8px rgba(0,212,255,0.25);}
+.tog.on .sw::after{left:19px;background:var(--blue);box-shadow:0 0 5px var(--blue);}
+.tlbl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;}
+.tog.on .tlbl{color:var(--blue);}
+
+/* sliders */
+.prow{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.plbl{display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;}
+.plbl span{color:var(--blue);font-size:11px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;
+  background:rgba(0,212,255,0.12);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+  border-radius:50%;background:var(--blue);cursor:pointer;
+  box-shadow:0 0 8px var(--blue);border:2px solid rgba(0,0,0,0.4);}
+
+/* help */
+#hbox{padding:11px 13px;background:rgba(0,212,255,0.035);
+  border:1px solid rgba(0,212,255,0.11);border-radius:4px;min-height:68px;}
+#htitle{font-family:'Arial Black','Impact',sans-serif;font-size:9px;letter-spacing:2px;
+  color:var(--blue);margin-bottom:6px;text-transform:uppercase;}
+#hdesc{font-size:10px;color:rgba(200,232,255,0.62);line-height:1.65;}
+
+/* canvas */
+#ca{position:relative;overflow:hidden;min-width:0;min-height:0;background:var(--bg);}
+#cv{width:100%;height:100%;display:block;cursor:crosshair;}
+#ca::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,
+    rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);
+  pointer-events:none;z-index:1;}
+
+#mic-status{position:absolute;right:18px;top:18px;z-index:4;display:none;padding:8px 12px;border:1px solid rgba(180,79,255,0.5);border-radius:4px;background:rgba(8,0,18,0.82);color:var(--purple);font-size:11px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 0 18px rgba(180,79,255,0.18);}
+#mic-status.show{display:block;}
+#mic-status.ok{border-color:rgba(0,212,255,0.55);color:var(--blue);background:rgba(0,18,40,0.75);}
+
+/* empty */
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;pointer-events:none;}
+.eico{font-size:52px;opacity:.22;animation:ep 3s ease-in-out infinite;}
+.etitle{font-family:'Arial Black','Impact',sans-serif;font-size:20px;letter-spacing:5px;color:rgba(0,212,255,0.22);}
+.esub{font-size:11px;color:var(--dim);letter-spacing:2px;}
+@keyframes ep{0%,100%{opacity:.22;transform:scale(1);}50%{opacity:.38;transform:scale(1.04);}}
+
+/* loading */
+#lov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;background:rgba(5,10,18,0.88);z-index:20;}
+#lov.show{display:flex;}
+.lt{font-family:'Arial Black','Impact',sans-serif;font-size:10px;letter-spacing:3px;color:var(--blue);}
+.lw{width:220px;height:3px;background:rgba(0,212,255,0.12);border-radius:2px;overflow:hidden;}
+.lb{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));
+  animation:lb 1.1s ease-in-out infinite;}
+@keyframes lb{0%{width:0%;margin-left:0;}50%{width:55%;}100%{width:0%;margin-left:100%;}}
+
+
+@media (max-width:900px){
+  :root{--sw:280px;}
+  #topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;}
+  .stats{grid-column:2 / -1;justify-content:flex-start;flex-wrap:wrap;row-gap:4px;font-size:10px;}
+  .pill{grid-column:3;grid-row:1;font-size:9px;padding:3px 10px;}
+}
+@media (max-width:720px){
+  html,body{overflow:hidden;}
+  #app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,45vh) minmax(260px,55vh);}
+  #topbar{grid-column:1;grid-template-columns:auto minmax(0,1fr);align-items:center;}
+  .pill{grid-column:1 / -1;grid-row:auto;justify-self:start;}
+  .stats{grid-column:1 / -1;gap:10px;}
+  #sidebar{grid-row:3;border-right:0;border-top:1px solid var(--border);padding:12px;}
+  #ca{grid-row:2;min-height:260px;}
+  .action-panel{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .rbtn{min-height:42px;font-size:10px;letter-spacing:1px;padding:8px 6px;}
+  .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:440px){
+  #topbar{padding:9px 10px;gap:8px;}
+  #back-btn{padding:8px 10px;font-size:10px;letter-spacing:1px;}
+  .logo{font-size:10px;letter-spacing:1.2px;}
+  .stats{font-size:9px;gap:8px;}
+  .action-panel,.mgrid,.tgrid{grid-template-columns:1fr 1fr;}
+  .rbtn:first-child{grid-column:1 / -1;}
+}
+
+</style>
 </head>
 <body>
+<div id="app">
 
-  <!-- ═══════════════════════════════════════════
-       TOP NAV
-  ═══════════════════════════════════════════ -->
-  <nav class="topnav">
-    <a href="javascript:history.back()" class="back-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-      Back to portal
-    </a>
-    <div class="nav-title">
-      <span class="nav-dot"></span>
-      IMAGE PHYSICS PLAYGROUND
-      <span class="nav-dot"></span>
+<header id="topbar">
+  <button id="back-btn" type="button" aria-label="Go back">← Back</button>
+  <div class="logo">⬡ IMAGE PHYSICS PLAYGROUND</div>
+  <div class="stats">
+    <div>FPS <b id="vfps">--</b></div>
+    <div>PARTICLES <b id="vcnt">0</b></div>
+    <div>MODE <b id="vmod">IDLE</b></div>
+  </div>
+  <div class="pill" id="vpill">STANDBY</div>
+</header>
+
+<aside id="sidebar">
+
+  <div class="panel">
+    <div class="ptitle">◈ Upload Image</div>
+    <div id="upload-zone">
+      <div class="ico">⬡</div>
+      <p><strong>Click</strong> or <strong>Drop</strong><br>PNG · JPG · WebP</p>
     </div>
-    <div class="nav-status">
-      <span id="statusDot" class="status-dot idle"></span>
-      <span id="statusText">IDLE</span>
+    <input type="file" id="file-input" accept="image/*">
+    <div class="action-panel" aria-label="Playback controls">
+      <button class="rbtn" id="pbtn" disabled>⏸ Pause</button>
+      <button class="rbtn" id="reset-btn" disabled>⟲ Reset</button>
+      <button class="rbtn" id="rbtn" disabled>⟳ Rebuild</button>
     </div>
-  </nav>
+  </div>
 
-  <!-- ═══════════════════════════════════════════
-       MAIN LAYOUT
-  ═══════════════════════════════════════════ -->
-  <main class="app-layout">
-
-    <!-- LEFT PANEL: Upload + Controls -->
-    <aside class="control-panel">
-
-      <!-- Upload Section -->
-      <section class="panel-section" id="uploadSection">
-        <h2 class="section-title">
-          <span class="title-icon">⬆</span> UPLOAD IMAGE
-        </h2>
-        <div class="upload-zone" id="uploadZone">
-          <div class="upload-inner">
-            <div class="upload-icon">
-              <svg viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
-                <polyline points="22,30 32,20 42,30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="32" y1="20" x2="32" y2="46" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <p class="upload-label">Drop image here</p>
-            <p class="upload-sub">JPG / PNG</p>
-            <label class="upload-btn" for="fileInput">Choose File</label>
-            <input type="file" id="fileInput" accept="image/png,image/jpeg" hidden />
-          </div>
-        </div>
-        <div class="image-preview-wrap" id="previewWrap" style="display:none">
-          <img id="previewImg" alt="Preview" />
-          <div class="preview-info" id="previewInfo"></div>
-        </div>
-      </section>
-
-      <!-- Physics Mode Section -->
-      <section class="panel-section">
-        <h2 class="section-title">
-          <span class="title-icon">⚡</span> PHYSICS MODE
-        </h2>
-        <div class="mode-grid" id="modeGrid">
-          <button class="mode-btn active" data-mode="gravity">
-            <span class="mode-icon">🌍</span>
-            <span class="mode-name">Gravity</span>
-          </button>
-          <button class="mode-btn" data-mode="explosion">
-            <span class="mode-icon">💥</span>
-            <span class="mode-name">Explosion</span>
-          </button>
-          <button class="mode-btn" data-mode="magnetic">
-            <span class="mode-icon">🧲</span>
-            <span class="mode-name">Magnetic</span>
-          </button>
-          <button class="mode-btn" data-mode="reconstruct">
-            <span class="mode-icon">🔮</span>
-            <span class="mode-name">Rebuild</span>
-          </button>
-          <button class="mode-btn" data-mode="vortex">
-            <span class="mode-icon">🌀</span>
-            <span class="mode-name">Vortex</span>
-          </button>
-          <button class="mode-btn" data-mode="wave">
-            <span class="mode-icon">〰</span>
-            <span class="mode-name">Wave</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Action Buttons -->
-      <section class="panel-section">
-        <h2 class="section-title">
-          <span class="title-icon">🎛</span> ACTIONS
-        </h2>
-        <div class="action-grid">
-          <button class="action-btn primary" id="btnExplode">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            EXPLODE
-          </button>
-          <button class="action-btn" id="btnReset">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.37"/></svg>
-            RESET
-          </button>
-          <button class="action-btn" id="btnFreeze">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 7l-5-5-5 5"/><path d="M17 17l-5 5-5-5"/><path d="M2 12l5-5 5 5"/><path d="M22 12l-5-5-5 5"/></svg>
-            FREEZE
-          </button>
-          <button class="action-btn" id="btnScatter">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            SCATTER
-          </button>
-        </div>
-      </section>
-
-      <!-- Sliders -->
-      <section class="panel-section">
-        <h2 class="section-title">
-          <span class="title-icon">⚙</span> PARAMETERS
-        </h2>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Particle Size</label>
-            <span class="slider-val" id="valParticleSize">3</span>
-          </div>
-          <input type="range" class="slider" id="particleSize" min="1" max="8" value="3" step="1" />
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Interaction Force</label>
-            <span class="slider-val" id="valInteraction">5</span>
-          </div>
-          <input type="range" class="slider" id="interactionStrength" min="1" max="10" value="5" step="1" />
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Gravity</label>
-            <span class="slider-val" id="valGravity">3</span>
-          </div>
-          <input type="range" class="slider" id="gravityForce" min="0" max="10" value="3" step="1" />
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Anim Speed</label>
-            <span class="slider-val" id="valSpeed">5</span>
-          </div>
-          <input type="range" class="slider" id="animSpeed" min="1" max="10" value="5" step="1" />
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Trail Length</label>
-            <span class="slider-val" id="valTrail">4</span>
-          </div>
-          <input type="range" class="slider" id="trailLength" min="0" max="10" value="4" step="1" />
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label>Particle Count %</label>
-            <span class="slider-val" id="valDensity">50</span>
-          </div>
-          <input type="range" class="slider" id="particleDensity" min="10" max="100" value="50" step="5" />
-        </div>
-      </section>
-
-      <!-- Visual Toggles -->
-      <section class="panel-section">
-        <h2 class="section-title">
-          <span class="title-icon">✨</span> VISUAL FX
-        </h2>
-        <div class="toggle-list">
-          <label class="toggle-item">
-            <span>Glow Effect</span>
-            <div class="toggle-switch">
-              <input type="checkbox" id="toggleGlow" checked />
-              <span class="toggle-track"></span>
-            </div>
-          </label>
-          <label class="toggle-item">
-            <span>Trails</span>
-            <div class="toggle-switch">
-              <input type="checkbox" id="toggleTrails" checked />
-              <span class="toggle-track"></span>
-            </div>
-          </label>
-          <label class="toggle-item">
-            <span>Mouse Repel</span>
-            <div class="toggle-switch">
-              <input type="checkbox" id="toggleRepel" checked />
-              <span class="toggle-track"></span>
-            </div>
-          </label>
-          <label class="toggle-item">
-            <span>Color Shift</span>
-            <div class="toggle-switch">
-              <input type="checkbox" id="toggleColorShift" />
-              <span class="toggle-track"></span>
-            </div>
-          </label>
-        </div>
-      </section>
-
-      <!-- Stats -->
-      <section class="panel-section stats-section">
-        <div class="stat-item">
-          <span class="stat-label">PARTICLES</span>
-          <span class="stat-val" id="statParticles">0</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">FPS</span>
-          <span class="stat-val" id="statFps">0</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">MODE</span>
-          <span class="stat-val" id="statMode">—</span>
-        </div>
-      </section>
-
-    </aside>
-
-    <!-- CENTER: Canvas -->
-    <div class="canvas-container">
-      <div class="canvas-frame" id="canvasFrame">
-
-        <!-- Placeholder before image load -->
-        <div class="canvas-placeholder" id="canvasPlaceholder">
-          <div class="placeholder-inner">
-            <div class="placeholder-anim">
-              <div class="orb orb1"></div>
-              <div class="orb orb2"></div>
-              <div class="orb orb3"></div>
-            </div>
-            <p class="placeholder-text">Upload an image to<br/>begin the simulation</p>
-          </div>
-        </div>
-
-        <canvas id="mainCanvas"></canvas>
-      </div>
-
-      <!-- Canvas overlay info -->
-      <div class="canvas-info-bar">
-        <span id="canvasDims">—</span>
-        <span class="info-sep">|</span>
-        <span id="mousePos">x:— y:—</span>
-        <span class="info-sep">|</span>
-        <span id="currentMode">No mode</span>
-      </div>
+  <div class="panel">
+    <div class="ptitle">◈ Physics Mode</div>
+    <div class="mgrid">
+      <button class="mbtn" data-mode="gravity">↓ Gravity</button>
+      <button class="mbtn" data-mode="explosion">💥 Explode</button>
+      <button class="mbtn" data-mode="magnetic">⊕ Magnet</button>
+      <button class="mbtn" data-mode="vortex">↻ Vortex</button>
+      <button class="mbtn" data-mode="wave">〜 Wave</button>
+      <button class="mbtn" data-mode="pulse">♥ Pulse</button>
+      <button class="mbtn" data-mode="dissolve">░ Dissolve</button>
+      <button class="mbtn" data-mode="blackhole">⊗ Black Hole</button>
+      <button class="mbtn" data-mode="audio">♪ Audio</button>
+      <button class="mbtn" data-mode="liquid">≋ Liquid</button>
+      <button class="mbtn" data-mode="glitch">⊞ Glitch</button>
+      <button class="mbtn" data-mode="stars">✦ Stars</button>
+      <button class="mbtn" data-mode="rewind">⟪ Rewind</button>
     </div>
+  </div>
 
-  </main>
-
-  <!-- ═══════════════════════════════════════════
-       DESCRIPTION SECTION
-  ═══════════════════════════════════════════ -->
-  <footer class="description-section">
-    <div class="desc-grid">
-      <div class="desc-card">
-        <h3>🎯 About This App</h3>
-        <p>
-          <strong>Image Physics Playground</strong> is an interactive, browser-based multimedia application that
-          transforms any uploaded image into a living particle system. Each pixel cluster becomes an individual
-          particle with physical properties — position, velocity, and color — all animated in real time on an
-          HTML5 Canvas.
-        </p>
-      </div>
-      <div class="desc-card">
-        <h3>🛠 Technologies Used</h3>
-        <ul>
-          <li><strong>HTML5 Canvas (2D API)</strong> — real-time rendering of thousands of particles</li>
-          <li><strong>JavaScript (ES6+)</strong> — physics simulation, particle systems, animation loop</li>
-          <li><strong>requestAnimationFrame</strong> — smooth 60fps animation loop</li>
-          <li><strong>CSS3</strong> — custom UI, transitions, glow effects, responsive layout</li>
-          <li><strong>FileReader API</strong> — client-side image loading (no server)</li>
-        </ul>
-      </div>
-      <div class="desc-card">
-        <h3>🌊 Physics Modes</h3>
-        <ul>
-          <li><strong>Gravity</strong> — particles fall under simulated gravitational force</li>
-          <li><strong>Explosion</strong> — burst outward from the image center</li>
-          <li><strong>Magnetic</strong> — attracted toward the mouse cursor</li>
-          <li><strong>Reconstruct</strong> — spring-like return to original pixel positions</li>
-          <li><strong>Vortex</strong> — particles orbit in a spiral pattern</li>
-          <li><strong>Wave</strong> — sinusoidal wave displacement of particles</li>
-        </ul>
-      </div>
-      <div class="desc-card">
-        <h3>✨ Why It's Interactive & Multimedia</h3>
-        <p>
-          The application merges <strong>image processing</strong> (pixel sampling), <strong>real-time physics
-          simulation</strong>, and <strong>interactive user control</strong> into one seamless experience.
-          Users manipulate thousands of particles with their mouse, switch physics laws on the fly, and
-          watch their image dissolve and reform. Glow effects, particle trails, color shifting, and
-          explosion dynamics create a visually stunning "wow" effect suitable for a multimedia portfolio.
-        </p>
-      </div>
+  <div class="panel">
+    <div class="ptitle">◈ Visual FX</div>
+    <div class="tgrid">
+      <label class="tog on" data-tog="glow"><div class="sw"></div><span class="tlbl">Glow</span></label>
+      <label class="tog on" data-tog="trails"><div class="sw"></div><span class="tlbl">Trails</span></label>
+      <label class="tog on" data-tog="repel"><div class="sw"></div><span class="tlbl">Repel</span></label>
+      <label class="tog" data-tog="colorshift"><div class="sw"></div><span class="tlbl">Color Shift</span></label>
     </div>
-    <p class="footer-credit">
-      Multimediálna Webová Služba — Časť B &nbsp;|&nbsp; 100% Client-Side &nbsp;|&nbsp; No Backend Required
-    </p>
-  </footer>
+  </div>
 
-  <script src="script.js"></script>
+  <div class="panel">
+    <div class="ptitle">◈ Parameters</div>
+    <div class="prow"><div class="plbl">Particle Size<span id="l-size">2.0</span></div>
+      <input type="range" id="s-size" min="0.5" max="5" step="0.1" value="2"></div>
+    <div class="prow"><div class="plbl">Density<span id="l-density">50</span></div>
+      <input type="range" id="s-density" min="10" max="100" step="1" value="50"></div>
+    <div class="prow"><div class="plbl">Speed<span id="l-speed">1.0</span></div>
+      <input type="range" id="s-speed" min="0.1" max="4" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Force<span id="l-force">1.0</span></div>
+      <input type="range" id="s-force" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Gravity<span id="l-gravity">0.50</span></div>
+      <input type="range" id="s-gravity" min="0.05" max="3" step="0.05" value="0.5"></div>
+    <div class="prow"><div class="plbl">Trail Length<span id="l-trail">20</span></div>
+      <input type="range" id="s-trail" min="2" max="60" step="1" value="20"></div>
+    <div class="prow"><div class="plbl">Wave Amplitude<span id="l-wave">20</span></div>
+      <input type="range" id="s-wave" min="2" max="80" step="1" value="20"></div>
+    <div class="prow"><div class="plbl">Pulse Strength<span id="l-pulse">1.2</span></div>
+      <input type="range" id="s-pulse" min="0.1" max="4" step="0.1" value="1.2"></div>
+    <div class="prow"><div class="plbl">Pulse Speed<span id="l-pulsespeed">1.0</span></div>
+      <input type="range" id="s-pulsespeed" min="0.2" max="4" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Dissolve Amount<span id="l-dissolve">1.0</span></div>
+      <input type="range" id="s-dissolve" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Black Hole Str<span id="l-bh">2.0</span></div>
+      <input type="range" id="s-bh" min="0.5" max="8" step="0.1" value="2"></div>
+    <div class="prow"><div class="plbl">Audio Sensitivity<span id="l-audio">1.0</span></div>
+      <input type="range" id="s-audio" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Liquid Turbulence<span id="l-liquid">1.0</span></div>
+      <input type="range" id="s-liquid" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Glitch Intensity<span id="l-glitch">1.0</span></div>
+      <input type="range" id="s-glitch" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="prow"><div class="plbl">Star Link Distance<span id="l-star">80</span></div>
+      <input type="range" id="s-star" min="20" max="200" step="5" value="80"></div>
+    <div class="prow" style="margin-bottom:0"><div class="plbl">Rewind Depth<span id="l-rewind">60</span></div>
+      <input type="range" id="s-rewind" min="20" max="200" step="5" value="60"></div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">◈ Guide</div>
+    <div id="hbox">
+      <div id="htitle">HOW TO USE</div>
+      <div id="hdesc">Upload an image, choose a physics mode. Hover any button or slider to see its description here.</div>
+    </div>
+  </div>
+
+</aside>
+
+<main id="ca">
+  <div id="mic-status" role="status" aria-live="polite"></div>
+  <canvas id="cv"></canvas>
+  <div id="empty">
+    <div class="eico">⬡</div>
+    <div class="etitle">AWAITING INPUT</div>
+    <div class="esub">Upload an image to begin</div>
+  </div>
+  <div id="lov">
+    <div class="lt">BUILDING PARTICLE FIELD</div>
+    <div class="lw"><div class="lb"></div></div>
+  </div>
+</main>
+
+</div>
+<script>
+'use strict';
+
+// Static Back button: works on GitHub Pages and local static hosting.
+document.getElementById('back-btn').addEventListener('click',()=>{
+  if(document.referrer){history.back();}
+  else{window.location.href='../index.html';}
+});
+
+// ═══════════════════════════════════════════
+//  CANVAS
+// ═══════════════════════════════════════════
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function resize(){
+  const a=document.getElementById('ca');
+  cv.width=a.clientWidth; cv.height=a.clientHeight;
+}
+resize();
+window.addEventListener('resize',()=>{ resize(); });
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const DEFAULTS={
+  fx:{glow:false,trails:false,repel:false,colorshift:false},
+  p:{size:2,density:50,speed:1,force:1,gravity:0.5,
+     trail:20,wave:20,pulse:1.2,pulsespeed:1,dissolve:1,bh:2,audio:1,liquid:1,
+     glitch:1,star:80,rewind:60}
+};
+const S={
+  mode:null,
+  paused:false,
+  fx:{...DEFAULTS.fx},
+  p:{...DEFAULTS.p},
+  mouse:{x:-9999,y:-9999},
+  time:0,fps:0,
+  imgData:null,imgW:0,imgH:0,
+  hue:0,
+  fc:0,fa:0,
+  audio:{bass:0,mids:0,highs:0,level:0,blocked:false},
+  flowSeed:Math.random()*1000
+};
+
+// ═══════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════
+const MAX_P=9000; // hard cap for stable FPS on static hosting
+let P=[]; // particle array
+
+function mkP(tx,ty,r,g,b){
+  return{x:tx,y:ty,
+    tx,ty,vx:0,vy:0,r,g,b,
+    ph:Math.random()*6.2832,
+    no:Math.random()*100,
+    lx:0,ly:0,spark:0,dust:0,dustSeed:Math.random()*6.2832};
+}
+
+// ═══════════════════════════════════════════
+//  IMAGE UPLOAD
+// ═══════════════════════════════════════════
+const uzone=document.getElementById('upload-zone');
+const fin=document.getElementById('file-input');
+const empt=document.getElementById('empty');
+const lov=document.getElementById('lov');
+const rbtn=document.getElementById('rbtn');
+const pbtn=document.getElementById('pbtn');
+const resetBtn=document.getElementById('reset-btn');
+function setActionButtons(enabled){
+  [rbtn,pbtn,resetBtn].forEach(btn=>{btn.disabled=!enabled;});
+}
+setActionButtons(false);
+
+uzone.addEventListener('click',()=>{fin.value='';fin.click();});
+fin.addEventListener('change',e=>{if(e.target.files[0])loadImg(e.target.files[0]);});
+uzone.addEventListener('dragover',e=>{e.preventDefault();uzone.classList.add('drag-over');});
+uzone.addEventListener('dragleave',()=>uzone.classList.remove('drag-over'));
+uzone.addEventListener('drop',e=>{
+  e.preventDefault();uzone.classList.remove('drag-over');
+  if(e.dataTransfer.files[0])loadImg(e.dataTransfer.files[0]);
+});
+rbtn.addEventListener('click',()=>{S.paused=false;pbtn.textContent='⏸ Pause';buildP(true);});
+pbtn.addEventListener('click',togglePause);
+resetBtn.addEventListener('click',resetParticles);
+
+[rbtn,pbtn,resetBtn].forEach(el=>{
+  el.addEventListener('mouseenter',()=>setHelp(el.id==='rbtn'?'rebuild':el.id==='pbtn'?'pause':'reset'));
+  el.addEventListener('mouseleave',()=>setHelp(S.mode||''));
+});
+
+function loadImg(file){
+  if(!file.type.startsWith('image/'))return;
+  showLd(true);
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const CW=cv.width,CH=cv.height;
+    const sc=Math.min((CW*0.86)/img.width,(CH*0.86)/img.height,1);
+    const dw=Math.round(img.width*sc),dh=Math.round(img.height*sc);
+    const t=document.createElement('canvas');
+    t.width=dw;t.height=dh;
+    t.getContext('2d').drawImage(img,0,0,dw,dh);
+    S.imgData=t.getContext('2d').getImageData(0,0,dw,dh);
+    S.imgW=dw;S.imgH=dh;
+    URL.revokeObjectURL(url);
+    buildP();
+    setActionButtons(true);
+    empt.style.display='none';
+  };
+  img.src=url;
+}
+
+function buildP(keepPositions=false){
+  if(!S.imgData){showLd(false);return;}
+  showLd(true);
+  P.forEach(p=>{p.vx=0;p.vy=0;});
+  setTimeout(()=>{
+    const{data,width,height}=S.imgData;
+    const CW=cv.width,CH=cv.height;
+    const ox=(CW-width)/2,oy=(CH-height)/2;
+    const step=Math.max(2,Math.round(14-S.p.density*0.12));
+    const cands=[];
+    for(let y=0;y<height;y+=step){
+      for(let x=0;x<width;x+=step){
+        const i=(y*width+x)*4;
+        const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+        if(a<40)continue;
+        const br=(r*0.299+g*0.587+b*0.114)/255;
+        if(br<0.06)continue;
+        const boost=br<0.45?1+(0.45-br)*1.6:1;
+        cands.push({tx:ox+x,ty:oy+y,
+          r:Math.min(255,r*boost),
+          g:Math.min(255,g*boost),
+          b:Math.min(255,b*boost)});
+      }
+    }
+    let chosen=cands;
+    if(chosen.length>MAX_P){
+      const k=MAX_P/chosen.length;
+      chosen=cands.filter(()=>Math.random()<k);
+    }
+    const prev=P.splice(0);
+    P=chosen.map((c,i)=>{
+      const p=mkP(c.tx,c.ty,c.r,c.g,c.b);
+      const o=prev[i];
+      if(keepPositions&&o&&isFinite(o.x)&&isFinite(o.y)){p.x=o.x;p.y=o.y;}
+      return p;
+    });
+    rwHist.length=0;rwPlay=false;
+    S.paused=false;
+    pbtn.textContent='⏸ Pause';
+    S.mode=null;
+    activMode(null);
+    showLd(false);
+    updBar();
+  },30);
+}
+
+function resetParticles(){
+  if(S.mode==='audio') stopAudio();
+  S.paused=false;
+  pbtn.textContent='⏸ Pause';
+  S.mode=null;
+  S.hue=0;S.audio.bass=S.audio.mids=S.audio.highs=S.audio.level=0;
+  rwPlay=false;rwIdx=0;rwTick=0;rwHist.length=0;
+  S.p={...DEFAULTS.p};
+  S.fx={...DEFAULTS.fx};
+  applyDefaultUI();
+  activMode(null);
+  for(let i=0,n=P.length;i<n;i++){
+    const p=P[i];
+    p.vx=0;p.vy=0;p.spark=0;p.dust=0;p.x=p.tx;p.y=p.ty;
+  }
+  ctx.fillStyle='#050a12';ctx.fillRect(0,0,cv.width,cv.height);
+  updBar();
+}
+
+function togglePause(){
+  if(!P.length)return;
+  S.paused=!S.paused;
+  pbtn.textContent=S.paused?'▶ Resume':'⏸ Pause';
+  if(!S.paused){S.mode=S.mode||null;}
+  updBar();
+}
+
+// ═══════════════════════════════════════════
+//  REWIND
+// ═══════════════════════════════════════════
+const rwHist=[];
+let rwPlay=false,rwIdx=0,rwTick=0;
+
+function recRw(){
+  const max=Math.round(S.p.rewind);
+  const snap=new Float32Array(P.length*2);
+  for(let i=0,n=P.length;i<n;i++){snap[i*2]=P[i].x;snap[i*2+1]=P[i].y;}
+  rwHist.push(snap);
+  if(rwHist.length>max)rwHist.shift();
+}
+function startRw(){
+  if(!rwHist.length)return;
+  rwPlay=true;rwIdx=rwHist.length-1;
+}
+function stepRw(){
+  if(!rwPlay||!rwHist.length){rwPlay=false;return;}
+  const snap=rwHist[rwIdx];
+  const n=Math.min(P.length,snap.length/2);
+  for(let i=0;i<n;i++){P[i].x=snap[i*2];P[i].y=snap[i*2+1];P[i].vx=0;P[i].vy=0;}
+  rwIdx--;
+  if(rwIdx<0){rwPlay=false;rwHist.length=0;}
+}
+
+// ═══════════════════════════════════════════
+//  AUDIO — Web Audio API + FFT visualizer
+// ═══════════════════════════════════════════
+let audioCtx=null,audioStream=null,audioSrc=null,analyser=null,aArr=null,aReady=false,audioBins=0,audioSampleRate=44100;
+const micStatus=document.getElementById('mic-status');
+
+function setMicStatus(text,kind=''){
+  if(!micStatus)return;
+  if(!text){micStatus.className='';micStatus.textContent='';return;}
+  micStatus.textContent=text;
+  micStatus.className='show '+kind;
+}
+
+async function startAudio(){
+  if(aReady)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    S.audio.blocked=true;setMicStatus('MIC BLOCKED');return false;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ac=new AC();
+    if(ac.state==='suspended')await ac.resume();
+    const src=ac.createMediaStreamSource(stream);
+    const an=ac.createAnalyser();
+    an.fftSize=2048;
+    an.smoothingTimeConstant=0.72;
+    an.minDecibels=-90;
+    an.maxDecibels=-10;
+    src.connect(an);
+    audioCtx=ac;audioStream=stream;audioSrc=src;analyser=an;
+    audioBins=an.frequencyBinCount;
+    audioSampleRate=ac.sampleRate;
+    aArr=new Uint8Array(audioBins);
+    aReady=true;S.audio.blocked=false;
+    setMicStatus('MIC ACTIVE','ok');
+    return true;
+  }catch(e){
+    console.warn('Microphone blocked/unavailable',e);
+    S.audio.blocked=true;setMicStatus('MIC BLOCKED');
+    return false;
+  }
+}
+function stopAudio(){
+  if(audioStream){audioStream.getTracks().forEach(t=>t.stop());audioStream=null;}
+  if(audioSrc){try{audioSrc.disconnect();}catch(e){} audioSrc=null;}
+  if(analyser){try{analyser.disconnect();}catch(e){} analyser=null;}
+  if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null;}
+  aArr=null;aReady=false;S.audio.bass=S.audio.mids=S.audio.highs=S.audio.level=0;
+  setMicStatus('');
+}
+function avgBand(fromHz,toHz){
+  if(!aArr||!audioBins)return 0;
+  const binHz=audioSampleRate/analyser.fftSize;
+  let a=Math.max(0,Math.floor(fromHz/binHz));
+  let b=Math.min(audioBins-1,Math.ceil(toHz/binHz));
+  let sum=0,c=0;
+  for(let i=a;i<=b;i++){sum+=aArr[i]/255;c++;}
+  return c?sum/c:0;
+}
+function updateAudioBands(){
+  if(!aReady||!analyser){S.audio.bass*=0.9;S.audio.mids*=0.9;S.audio.highs*=0.9;S.audio.level*=0.9;return S.audio;}
+  analyser.getByteFrequencyData(aArr);
+  const rawBass=avgBand(35,180);
+  const rawMids=avgBand(180,1800);
+  const rawHighs=avgBand(2000,9000);
+  const sens=S.p.audio;
+  const bass=Math.min(1,Math.pow(rawBass*1.65*sens,0.82));
+  const mids=Math.min(1,Math.pow(rawMids*1.55*sens,0.9));
+  const highs=Math.min(1,Math.pow(rawHighs*2.1*sens,0.78));
+  S.audio.bass=S.audio.bass*0.68+bass*0.32;
+  S.audio.mids=S.audio.mids*0.7+mids*0.3;
+  S.audio.highs=S.audio.highs*0.55+highs*0.45;
+  S.audio.level=(S.audio.bass+S.audio.mids+S.audio.highs)/3;
+  return S.audio;
+}
+// ═══════════════════════════════════════════
+//  SMOOTH FLOW / PSEUDO NOISE
+// ═══════════════════════════════════════════
+function sn(x,y,t){
+  return Math.sin(x*2.3+t)*Math.cos(y*1.7-t*0.8)*0.5
+        +Math.sin(x*4.9-t*1.2)*Math.cos(y*3.6+t)*0.3
+        +Math.sin((x+y)*3.0+t*0.6)*0.2;
+}
+function flowAngle(x,y,t,scale){
+  const nx=x*scale,ny=y*scale;
+  const a=sn(nx+S.flowSeed,ny-S.flowSeed,t*0.55);
+  const b=sn(nx*0.55-18,ny*0.55+31,t*0.32);
+  return (a*1.8+b*1.1)*Math.PI;
+}
+function applyHomeSpring(p,k){
+  p.vx+=(p.tx-p.x)*k;
+  p.vy+=(p.ty-p.y)*k;
+}
+// ═══════════════════════════════════════════
+//  PHYSICS
+// ═══════════════════════════════════════════
+const VMAX=18;
+function vc(v){return v>VMAX?VMAX:v<-VMAX?-VMAX:v;}
+function softResetVel(mult=0.12){
+  for(let i=0,n=P.length;i<n;i++){
+    const p=P[i];
+    p.vx=isFinite(p.vx)?p.vx*mult:0;
+    p.vy=isFinite(p.vy)?p.vy*mult:0;
+    p.spark=0;
+  }
+}
+function sanitizeParticle(p,CW,CH){
+  if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.vx)||!isFinite(p.vy)){
+    p.x=p.tx;p.y=p.ty;p.vx=0;p.vy=0;return;
+  }
+  const margin=100;
+  if(p.x<-margin||p.x>CW+margin||p.y<-margin||p.y>CH+margin){
+    p.x=p.tx;p.y=p.ty;p.vx=0;p.vy=0;
+  }
+}
+
+function phys(p,dt){
+  if(!isFinite(p.x)||!isFinite(p.y)){p.x=p.tx;p.y=p.ty;p.vx=0;p.vy=0;}
+  const sp=S.p.speed,fr=S.p.force;
+  const CW=cv.width,CH=cv.height;
+
+  // Mouse repel
+  if(S.fx.repel){
+    const dx=p.x-S.mouse.x,dy=p.y-S.mouse.y;
+    const d2=dx*dx+dy*dy;
+    if(d2<12100&&d2>0.01){ // R=110
+      const d=Math.sqrt(d2);
+      const str=(1-d/110)*210*fr*sp*dt;
+      p.vx+=dx/d*str;p.vy+=dy/d*str;
+    }
+  }
+
+  switch(S.mode){
+    case'rebuild':{
+      p.vx+=(p.tx-p.x)*0.14*sp;
+      p.vy+=(p.ty-p.y)*0.14*sp;
+    }break;
+    case'gravity':{
+      p.vy+=S.p.gravity*sp*0.45;
+      if(p.y>=CH-1){p.y=CH-1;p.vy*=-0.4;p.vx*=0.82;}
+      if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)*0.5;}
+      if(p.x>CW){p.x=CW;p.vx=-Math.abs(p.vx)*0.5;}
+    }break;
+    case'explosion':{
+      p.vx+=(p.x-p.tx)*0.04*fr*sp;
+      p.vy+=(p.y-p.ty)*0.04*fr*sp;
+    }break;
+    case'magnetic':{
+      const dx=S.mouse.x-p.x,dy=S.mouse.y-p.y;
+      const d=Math.sqrt(dx*dx+dy*dy)+0.1;
+      if(d<360){
+        const pull=(1-d/360)*fr*sp*290;
+        p.vx+=dx/d*pull*dt;p.vy+=dy/d*pull*dt;
+        const swirl=(1-d/360)*fr*sp*2.1;
+        p.vx+=-dy/d*swirl*dt;p.vy+=dx/d*swirl*dt;
+      } else {
+        p.vx+=(p.tx-p.x)*0.01*sp;p.vy+=(p.ty-p.y)*0.01*sp;
+      }
+    }break;
+    case'vortex':{
+      const dx=p.x-CW/2,dy=p.y-CH/2;
+      const d=Math.sqrt(dx*dx+dy*dy)+0.1;
+      p.vx+=(-dy/d*fr*sp*2.2-dx/d*fr*sp*0.35)*dt;
+      p.vy+=( dx/d*fr*sp*2.2-dy/d*fr*sp*0.35)*dt;
+    }break;
+    case'wave':{
+      // Cinematic synchronized wave bands. No per-particle random phase: particles in
+      // the same band move together, so the image becomes one/many flowing waves.
+      const amp=S.p.wave*fr;
+      const t=S.time*sp;
+      const cx=CW*0.5,cy=CH*0.5;
+      const nx=p.tx-cx,ny=p.ty-cy;
+      const bandSpacing=Math.max(34,Math.min(82,S.imgH?S.imgH/6:56));
+      const band=Math.round(ny/bandSpacing);
+      const bandPhase=band*0.82;
+
+      // Large travelling front through X: particles rise/fall as a coherent sheet.
+      const main=Math.sin(nx*0.020-t*3.25+bandPhase);
+      // Wider swell adds water-like secondary motion without jitter.
+      const swell=Math.sin((nx*0.010+ny*0.004)-t*1.55+bandPhase*0.55);
+      // Band cohesion gently pulls particles toward parallel flowing ribbons.
+      const bandCenter=cy+band*bandSpacing;
+      const bandPull=(bandCenter-p.ty)*0.18*Math.cos(nx*0.012-t*1.2+bandPhase);
+
+      const targetY=p.ty+(main*0.92+swell*0.36)*amp*1.45+bandPull;
+      const targetX=p.tx+Math.cos(nx*0.015-t*2.1+bandPhase)*amp*0.38
+                    +Math.sin(ny*0.018-t*1.4)*amp*0.16;
+
+      // Spring toward wave target + mild home pull keeps the original image readable.
+      p.vx+=(targetX-p.x)*0.24*sp;
+      p.vy+=(targetY-p.y)*0.24*sp;
+      applyHomeSpring(p,0.012*sp);
+    }break;
+
+    case'pulse':{
+      const cx=CW*0.5,cy=CH*0.5;
+      const dx=p.tx-cx,dy=p.ty-cy;
+      const d=Math.sqrt(dx*dx+dy*dy)+1;
+      const t=S.time*S.p.pulsespeed*sp;
+      const beat=Math.pow(Math.max(0,Math.sin(t*3.2)),3.2);
+      const echo=Math.pow(Math.max(0,Math.sin(t*3.2-1.05)),5.0)*0.45;
+      const ring=Math.sin(d*0.045-t*7.0)*0.5+0.5;
+      const pulse=(beat+echo)*(0.55+ring*0.45)*S.p.pulse*fr;
+      const targetX=p.tx+dx/d*pulse*28;
+      const targetY=p.ty+dy/d*pulse*28;
+      p.vx+=(targetX-p.x)*0.18*sp;
+      p.vy+=(targetY-p.y)*0.18*sp;
+      p.spark=Math.max(p.spark*0.88,Math.min(1,(beat+echo)*0.9));
+      applyHomeSpring(p,0.020*sp);
+    }break;
+    case'dissolve':{
+      const amt=S.p.dissolve*fr;
+      const t=S.time*sp;
+      const cx=CW*0.5,cy=CH*0.5;
+      const dx=p.tx-cx,dy=p.ty-cy;
+      const d=Math.sqrt(dx*dx+dy*dy)+1;
+      const cycle=(Math.sin(t*0.9)+1)*0.5;
+      const gate=Math.pow(cycle,1.35);
+      const n1=sn(p.tx*0.012+S.flowSeed,p.ty*0.012-S.flowSeed,t*0.7);
+      const n2=sn(p.tx*0.006-31,p.ty*0.006+17,t*0.35);
+      const dust=Math.max(0,Math.min(1,gate*(0.58+n1*0.34+n2*0.18)));
+      p.dust=p.dust*0.93+dust*0.07;
+      const angle=flowAngle(p.tx,p.ty,t+p.dustSeed,0.006)+(p.dustSeed*0.35);
+      const outwardX=dx/d,outwardY=dy/d;
+      const drift=(38+amt*42)*p.dust;
+      const targetX=p.tx+(Math.cos(angle)*0.72+outwardX*0.58)*drift;
+      const targetY=p.ty+(Math.sin(angle)*0.72+outwardY*0.58-0.18)*drift;
+      p.vx+=(targetX-p.x)*0.075*sp;
+      p.vy+=(targetY-p.y)*0.075*sp;
+      applyHomeSpring(p,(0.020+0.020*(1-p.dust))*sp);
+      p.spark=Math.max(p.spark*0.92,p.dust*0.25);
+    }break;
+    case'blackhole':{
+      const dx=CW/2-p.x,dy=CH/2-p.y;
+      const d=Math.sqrt(dx*dx+dy*dy)+0.1;
+      const pull=S.p.bh*fr*sp*92/(d+22);
+      const swirl=S.p.bh*fr*sp*1.35;
+      p.vx+=dx/d*pull*dt;p.vy+=dy/d*pull*dt;
+      p.vx+=-dy/d*swirl*dt;p.vy+=dx/d*swirl*dt;
+    }break;
+    case'audio':{
+      const a=S.audio;
+      const cx=CW/2,cy=CH/2;
+      const dx=p.tx-cx,dy=p.ty-cy;
+      const dist=Math.sqrt(dx*dx+dy*dy)+1;
+      // Bass: radial pulse / explosion from centre.
+      const pulse=a.bass*S.p.audio*fr*7.5;
+      p.vx+=dx/dist*pulse*dt*60;
+      p.vy+=dy/dist*pulse*dt*60;
+      // Mids: image-sized sine deformation.
+      const wave=a.mids*S.p.audio*fr*S.p.wave*0.95;
+      const targetX=p.tx+Math.sin(p.ty*0.032+S.time*sp*5.2+p.ph)*wave;
+      const targetY=p.ty+Math.cos(p.tx*0.027-S.time*sp*4.1+p.ph)*wave*0.75;
+      p.vx+=(targetX-p.x)*0.09*sp;
+      p.vy+=(targetY-p.y)*0.09*sp;
+      // Highs: short sparkle impulses, smoothed with per-particle spark decay.
+      p.spark*=0.9;
+      if(a.highs>0.08&&((p.no*997+S.fc)%37)<a.highs*16){
+        p.spark=Math.min(1,p.spark+a.highs*1.2);
+        const ang=p.ph+S.time*9+p.no;
+        p.vx+=Math.cos(ang)*a.highs*S.p.audio*fr*2.8;
+        p.vy+=Math.sin(ang)*a.highs*S.p.audio*fr*2.8;
+      }
+      applyHomeSpring(p,0.034*sp);
+    }break;
+    case'liquid':{
+      const turb=S.p.liquid;
+      const scale=0.0045+turb*0.0011;
+      const t=S.time*sp;
+      const a1=flowAngle(p.x,p.y,t,scale);
+      const a2=flowAngle(p.x+p.tx*0.12,p.y+p.ty*0.12,t+11.7,scale*0.58);
+      const blend=0.68;
+      const fx=Math.cos(a1)*blend+Math.cos(a2)*(1-blend);
+      const fy=Math.sin(a1)*blend+Math.sin(a2)*(1-blend);
+      // Gentle wave current creates water/smoke-like sheets instead of random jitter.
+      const sheetX=Math.sin(p.ty*0.018+t*1.35+p.no)*0.8;
+      const sheetY=Math.cos(p.tx*0.016-t*1.1+p.no)*0.55;
+      const force=(0.32+turb*0.34)*fr*sp;
+      p.vx+=(fx+sheetX)*force;
+      p.vy+=(fy+sheetY)*force;
+      // Slow elastic return keeps the image readable while allowing fluid deformation.
+      applyHomeSpring(p,(0.010+0.004/(turb+0.4))*sp);
+    }break;
+    case'glitch':{
+      const ig=S.p.glitch*fr;
+      if(Math.random()<0.028*ig){p.vx+=(Math.random()-.5)*ig*22*sp;p.vy+=(Math.random()-.5)*ig*8*sp;}
+      if(Math.random()<0.01*ig&&(Math.floor(p.ty/14)%3===0))
+        p.vx+=(Math.random()>.5?1:-1)*ig*28*sp*dt;
+      p.vx+=(p.tx-p.x)*0.055*sp;p.vy+=(p.ty-p.y)*0.055*sp;
+    }break;
+    case'stars':{
+      p.vx+=(p.tx-p.x)*0.06*sp;p.vy+=(p.ty-p.y)*0.06*sp;
+      p.vx+=sn(p.no,S.time*0.18,0)*0.07*sp;p.vy+=sn(S.time*0.18,p.no,0)*0.07*sp;
+    }break;
+    case'rewind':return;
+    default:break;
+  }
+
+  // Global stabilizer: velocity clamp + damping prevents force accumulation.
+  const damping=S.mode==='wave'?0.82:S.mode==='liquid'?0.84:S.mode==='audio'?0.83:S.mode==='pulse'?0.84:S.mode==='dissolve'?0.86:0.86;
+  p.vx=vc(p.vx)*damping;
+  p.vy=vc(p.vy)*damping;
+  p.x+=p.vx*dt*60;
+  p.y+=p.vy*dt*60;
+  sanitizeParticle(p,CW,CH);
+}
+
+// ═══════════════════════════════════════════
+//  HUE SHIFT (fast matrix)
+// ═══════════════════════════════════════════
+function hshift(r,g,b,deg){
+  const rd=deg*0.017453,c=Math.cos(rd),s=Math.sin(rd);
+  const nr=r*(0.213+c*0.787-s*0.213)+g*(0.213-c*0.213+s*0.143)+b*(0.213-c*0.213-s*0.787);
+  const ng=r*(0.715-c*0.715-s*0.715)+g*(0.715+c*0.285+s*0.140)+b*(0.715-c*0.715+s*0.715);
+  const nb=r*(0.072-c*0.072+s*0.928)+g*(0.072-c*0.072-s*0.283)+b*(0.072+c*0.928+s*0.072);
+  return[nr<0?0:nr>255?255:nr, ng<0?0:ng>255?255:ng, nb<0?0:nb>255?255:nb];
+}
+
+// ═══════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════
+let lastT=0;
+
+function loop(ts){
+  if(!lastT)lastT=ts;
+  const dt=Math.min(Math.max((ts-lastT)*0.001,0.001),0.033);
+  lastT=ts;S.time+=dt;
+
+  // FPS
+  S.fc++;S.fa+=dt;
+  if(S.fa>=0.5){S.fps=Math.round(S.fc/S.fa);S.fc=0;S.fa=0;updBar();}
+
+  const CW=cv.width,CH=cv.height;
+
+  // Trail fade
+  if(S.fx.trails){
+    const a=Math.max(0.07,0.75-(S.p.trail/60)*0.66);
+    ctx.fillStyle=`rgba(5,10,18,${a})`;
+  }else{
+    ctx.fillStyle='rgba(5,10,18,0.97)';
+  }
+  ctx.fillRect(0,0,CW,CH);
+
+  if(S.mode==='audio')updateAudioBands();
+
+  // Rewind
+  if(!S.paused){
+    if(S.mode==='rewind'){stepRw();}
+    else{rwTick++;if(rwTick>=2){rwTick=0;recRw();}}
+    if(S.fx.colorshift)S.hue=(S.hue+dt*28)%360;
+  }
+
+  drawParticles(dt,!S.paused);
+  if(S.mode==='stars')drawStars();
+  if(S.mode==='blackhole')drawBH(CW,CH);
+
+  requestAnimationFrame(loop);
+}
+
+// ─────────────────────────────────────────
+//  Batched particle draw
+// ─────────────────────────────────────────
+function drawParticles(dt, update){
+  const n=P.length;if(!n)return;
+  const useGlow=S.fx.glow,sz=S.p.size,shift=S.fx.colorshift;
+
+  ctx.save();
+  ctx.globalCompositeOperation=useGlow?'lighter':'source-over';
+
+  // Colour-bucket batching (quantise RGB to 32 steps → reduces unique fill calls)
+  const Q=32;
+  const buckets=new Map();
+
+  for(let i=0;i<n;i++){
+    const p=P[i];
+    if(update)phys(p,dt);
+
+    let r=p.r,g=p.g,b=p.b;
+    if(p.spark>0){r=Math.min(255,r+160*p.spark);g=Math.min(255,g+150*p.spark);b=Math.min(255,b+190*p.spark);p.spark*=update?0.94:1;}
+    if(shift){const s=hshift(r,g,b,S.hue);r=s[0];g=s[1];b=s[2];}
+    const qr=(r/Q|0)*Q,qg=(g/Q|0)*Q,qb=(b/Q|0)*Q;
+    const key=(qr<<16)|(qg<<8)|qb;
+    let bk=buckets.get(key);
+    if(!bk){bk={r:qr,g:qg,b:qb,xs:[],ys:[]};buckets.set(key,bk);}
+    bk.xs.push(p.x);bk.ys.push(p.y);
+  }
+
+  for(const[,bk]of buckets){
+    const{r,g,b,xs,ys}=bk;
+    if(useGlow){
+      // Outer glow (wide, semi-transparent)
+      ctx.fillStyle=`rgba(${r|0},${g|0},${b|0},0.25)`;
+      ctx.beginPath();
+      for(let j=0;j<xs.length;j++){ctx.moveTo(xs[j]+sz*2.4,ys[j]);ctx.arc(xs[j],ys[j],sz*2.4,0,6.2832);}
+      ctx.fill();
+      // Bright core
+      ctx.fillStyle=`rgba(${r|0},${g|0},${b|0},0.88)`;
+      ctx.beginPath();
+      for(let j=0;j<xs.length;j++){ctx.moveTo(xs[j]+sz*0.85,ys[j]);ctx.arc(xs[j],ys[j],sz*0.85,0,6.2832);}
+      ctx.fill();
+    }else{
+      ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;
+      ctx.beginPath();
+      for(let j=0;j<xs.length;j++){ctx.moveTo(xs[j]+sz,ys[j]);ctx.arc(xs[j],ys[j],sz,0,6.2832);}
+      ctx.fill();
+    }
+  }
+
+  ctx.globalCompositeOperation='source-over';
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────
+//  Constellation  (covers FULL image)
+// ─────────────────────────────────────────
+function drawStars(){
+  const n=P.length;if(!n)return;
+  const CW=cv.width,CH=cv.height;
+
+  // Real slider-controlled maximum. Values below ~24 look like noise; values
+  // above ~180 can create screen-wide links on sparse images.
+  const maxD=Math.max(24,Math.min(180,S.p.star));
+  const maxD2=maxD*maxD;
+  const minD=maxD*0.18;
+  const minD2=minD*minD;
+
+  // The previous constellation renderer still had two visual problems:
+  // 1) it linked particles in source-array order, which is usually row-major
+  //    image sampling, producing long horizontal bands;
+  // 2) dense bright regions could dominate before darker/sparser image areas
+  //    became visually connected.
+  // This version builds an even set of local "star anchors" per spatial cell,
+  // then links anchors to nearby anchors with angular diversity. Coverage is
+  // driven by canvas cells, not by particle order or brightness density.
+  const cellSize=Math.max(28,Math.min(72,maxD*0.62));
+  const cols=Math.max(1,Math.ceil(CW/cellSize));
+  const rows=Math.max(1,Math.ceil(CH/cellSize));
+  const grid=new Array(cols*rows);
+
+  function hash01(i){
+    // deterministic pseudo-random value from particle index; stable per frame,
+    // avoids flicker and avoids always choosing the first row-major particles.
+    let x=(i+1)*2654435761;
+    x^=x>>>16;x=Math.imul(x,2246822519);x^=x>>>13;x=Math.imul(x,3266489917);x^=x>>>16;
+    return (x>>>0)/4294967295;
+  }
+
+  for(let i=0;i<n;i++){
+    const p=P[i];
+    if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+    if(p.x<0||p.x>CW||p.y<0||p.y>CH)continue;
+    const cx=Math.max(0,Math.min(cols-1,Math.floor(p.x/cellSize)));
+    const cy=Math.max(0,Math.min(rows-1,Math.floor(p.y/cellSize)));
+    const gi=cx+cy*cols;
+    if(!grid[gi])grid[gi]=[];
+    grid[gi].push(i);
+  }
+
+  // Per-cell anchor selection creates even coverage on photos, logos, wide text,
+  // and sparse transparent images. Dense cells do not get unlimited links.
+  const anchorsByCell=new Array(cols*rows);
+  const allAnchors=[];
+  for(let gi=0;gi<grid.length;gi++){
+    const cell=grid[gi];
+    if(!cell||!cell.length)continue;
+    const take=Math.min(cell.length, cell.length>90?7:cell.length>35?6:cell.length>12?5:cell.length);
+    cell.sort((a,b)=>hash01(a)-hash01(b));
+    const picked=cell.slice(0,take);
+    anchorsByCell[gi]=picked;
+    for(let k=0;k<picked.length;k++)allAnchors.push(picked[k]);
+  }
+  if(allAnchors.length<2)return;
+
+  const neighborRadius=Math.ceil(maxD/cellSize);
+  const usedPairs=new Set();
+  const maxLinksPerAnchor=2;
+  const totalBudget=Math.min(11000,Math.max(1500,Math.round(allAnchors.length*1.9)));
+  let totalLinks=0;
+
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+
+  function drawLink(p,q,d2){
+    const t=1-d2/maxD2;
+    const a=Math.max(0.035,Math.min(0.46,Math.pow(t,1.45)*0.52));
+    const r=((p.r+q.r)*0.5)|0;
+    const g=((p.g+q.g)*0.5)|0;
+    const b=((p.b+q.b)*0.5)|0;
+
+    // A very soft halo plus a thin core. This avoids the thick white scribbles
+    // that happen when many bright sky particles connect on the same row.
+    ctx.lineWidth=1.25;
+    ctx.strokeStyle=`rgba(${r},${g},${b},${a*0.16})`;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+
+    ctx.lineWidth=0.38+0.42*t;
+    ctx.strokeStyle=`rgba(${r},${g},${b},${a})`;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+  }
+
+  // Walk cells in a checkerboard-ish order so no top/left region can monopolize
+  // the frame budget if the image is extremely dense.
+  for(let pass=0;pass<2&&totalLinks<totalBudget;pass++){
+    for(let gy=0;gy<rows&&totalLinks<totalBudget;gy++){
+      const y=(gy*2+pass)%rows;
+      for(let gx=0;gx<cols&&totalLinks<totalBudget;gx++){
+        const x=(gx*3+gy+pass)%cols;
+        const anchors=anchorsByCell[x+y*cols];
+        if(!anchors||!anchors.length)continue;
+
+        for(let ai=0;ai<anchors.length&&totalLinks<totalBudget;ai++){
+          const i=anchors[ai];
+          const p=P[i];
+          if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+
+          const candidates=[];
+          for(let oy=-neighborRadius;oy<=neighborRadius;oy++){
+            const ny=y+oy;if(ny<0||ny>=rows)continue;
+            for(let ox=-neighborRadius;ox<=neighborRadius;ox++){
+              const nx=x+ox;if(nx<0||nx>=cols)continue;
+              const near=anchorsByCell[nx+ny*cols];
+              if(!near)continue;
+              for(let ni=0;ni<near.length;ni++){
+                const j=near[ni];
+                if(j===i)continue;
+                const q=P[j];
+                if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;
+                const dx=q.x-p.x,dy=q.y-p.y;
+                const d2=dx*dx+dy*dy;
+                if(d2<minD2||d2>maxD2)continue;
+                candidates.push({j,d2,ang:Math.atan2(dy,dx)});
+              }
+            }
+          }
+          if(!candidates.length)continue;
+
+          // Prefer nearby links, but keep angular diversity so the image becomes
+          // a constellation mesh, not parallel horizontal scanline strokes.
+          candidates.sort((a,b)=>a.d2-b.d2);
+          const sectors=new Set();
+          let made=0;
+          for(let ci=0;ci<candidates.length&&made<maxLinksPerAnchor&&totalLinks<totalBudget;ci++){
+            const c=candidates[ci];
+            const a=Math.min(i,c.j),b=Math.max(i,c.j);
+            const key=a+':'+b;
+            if(usedPairs.has(key))continue;
+
+            const sector=Math.floor(((c.ang+Math.PI)/(Math.PI*2))*8);
+            if(sectors.has(sector)&&candidates.length>3)continue;
+
+            const q=P[c.j];
+            usedPairs.add(key);
+            sectors.add(sector);
+            drawLink(p,q,c.d2);
+            made++;totalLinks++;
+          }
+        }
+      }
+    }
+  }
+
+  ctx.globalCompositeOperation='source-over';
+  ctx.restore();
+}
+// ─────────────────────────────────────────
+//  Black Hole visual
+// ─────────────────────────────────────────
+function drawBH(CW,CH){
+  const cx=CW/2,cy=CH/2;
+  ctx.save();
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,65);
+  g.addColorStop(0,'rgba(0,0,0,0.97)');
+  g.addColorStop(0.45,'rgba(8,0,25,0.65)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,65,0,6.2832);ctx.fill();
+  ctx.strokeStyle='rgba(180,79,255,0.55)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,cy,28,0,6.2832);ctx.stroke();
+  ctx.strokeStyle='rgba(0,212,255,0.3)';ctx.lineWidth=0.6;
+  ctx.beginPath();ctx.arc(cx,cy,52,0,6.2832);ctx.stroke();
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════
+//  STATUS
+// ═══════════════════════════════════════════
+function updBar(){
+  document.getElementById('vfps').textContent=S.fps;
+  document.getElementById('vcnt').textContent=P.length.toLocaleString();
+  const m=S.mode?S.mode.toUpperCase():'IDLE';
+  document.getElementById('vmod').textContent=m;
+  const pill=S.paused?'PAUSED':S.mode?S.mode.toUpperCase():'STANDBY';
+  document.getElementById('vpill').textContent=pill;
+}
+function showLd(v){lov.classList.toggle('show',v);}
+
+// ═══════════════════════════════════════════
+//  HELP SYSTEM
+// ═══════════════════════════════════════════
+const HELP={
+  rebuild:   {t:'REBUILD',          d:'Particles smoothly fly back to reconstruct the original image.'},
+  pause:     {t:'PAUSE',            d:'Pause or resume particle motion while keeping the current field visible.'},
+  reset:     {t:'RESET',            d:'Return all particles to the original image formation and clear the current mode.'},
+  gravity:   {t:'GRAVITY',          d:'Particles fall downward under simulated gravity and bounce off the floor.'},
+  explosion: {t:'EXPLOSION',        d:'Particles blast outward from the image centre in all directions.'},
+  magnetic:  {t:'MAGNETIC',         d:'Particles are attracted toward your cursor — move it to drag the field.'},
+  vortex:    {t:'VORTEX',           d:'Particles spiral in a swirl around the canvas centre.'},
+  wave:      {t:'WAVE',             d:'Particles move through strong horizontal and vertical sine waves. Wave Amplitude and Speed visibly change the ripple.'},
+  pulse:     {t:'PULSE / HEARTBEAT', d:'Radial heartbeat pulses make the image breathe from the centre. Pulse Strength and Pulse Speed control the energy.'},
+  dissolve:  {t:'DISSOLVE / DUST',   d:'Noise-driven dust motion breaks the image into ash-like particles, then smoothly reconstructs it.'},
+  blackhole: {t:'BLACK HOLE',       d:'A singularity at the centre pulls particles into an orbital spiral.'},
+  audio:     {t:'AUDIO',            d:'Uses Web Audio API FFT: bass creates radial pulses, mids deform waves, highs add sparkles. Microphone turns off when leaving Audio mode.'},
+  liquid:    {t:'LIQUID',           d:'Smooth flow-field motion makes particles spread and stream like water/smoke, then slowly return to the image.'},
+  glitch:    {t:'GLITCH',           d:'Random cyber distortions jolt particles in horizontal glitch bursts.'},
+  stars:     {t:'STARS',            d:'Nearby particles connect with glowing constellation lines over the full image.'},
+  rewind:    {t:'REWIND',           d:'Replays the last N frames of particle motion in reverse.'},
+  glow:      {t:'GLOW',             d:'Wraps each particle in a neon radial glow for a luminous look.'},
+  trails:    {t:'TRAILS',           d:'Leaves fading motion trails. Trail Length controls persistence.'},
+  repel:     {t:'MOUSE REPEL',      d:'Your cursor pushes nearby particles away — always active when on.'},
+  colorshift:{t:'COLOR SHIFT',      d:'Continuously rotates the hue of all particles through the colour wheel.'},
+  size:      {t:'PARTICLE SIZE',    d:'Controls the display radius of every particle dot.'},
+  density:   {t:'DENSITY',          d:'Higher density = more pixels sampled = more particles and finer detail. Rebuilds automatically.'},
+  speed:     {t:'SPEED',            d:'Global speed multiplier applied to all physics and animations.'},
+  force:     {t:'FORCE',            d:'Scales the strength of the current physics effect.'},
+  gravity:   {t:'GRAVITY STRENGTH', d:'How fast particles accelerate downward in Gravity mode.'},
+  trail:     {t:'TRAIL LENGTH',     d:'How many frames the motion trail persists (higher = longer ghost).'},
+  wave:      {t:'WAVE AMPLITUDE',   d:'How far particles displace from their home position in Wave mode.'},
+  bh:        {t:'BLACK HOLE STR',   d:'Pull strength of the black hole singularity.'},
+  audio:     {t:'AUDIO SENSITIVITY',d:'Multiplier for microphone-driven particle displacement.'},
+  liquid:    {t:'LIQUID TURBULENCE',d:'Controls smooth flow-field strength in Liquid mode. Higher values create stronger water-like turbulence without random jitter.'},
+  glitch:    {t:'GLITCH INTENSITY', d:'Strength and frequency of random cyber-glitch distortion jumps.'},
+  star:      {t:'STAR LINK DIST',   d:'Maximum distance at which two particles draw a constellation line.'},
+  rewind:    {t:'REWIND DEPTH',     d:'How many frames of history are stored for the Rewind playback.'},
+};
+const htitle=document.getElementById('htitle');
+const hdesc=document.getElementById('hdesc');
+function setHelp(k){
+  const h=HELP[k]||{t:'HOW TO USE',d:'Hover over any control to see its description.'};
+  htitle.textContent=h.t;hdesc.textContent=h.d;
+}
+
+// ═══════════════════════════════════════════
+//  UI WIRING
+// ═══════════════════════════════════════════
+
+function applyDefaultUI(){
+  Object.keys(DEFAULTS.p).forEach(k=>{
+    const map={pulsespeed:'s-pulsespeed'};
+    const id=map[k]||('s-'+k);
+    const el=document.getElementById(id);
+    if(el)el.value=DEFAULTS.p[k];
+  });
+  const labelMap={size:'l-size',density:'l-density',speed:'l-speed',force:'l-force',gravity:'l-gravity',trail:'l-trail',wave:'l-wave',pulse:'l-pulse',pulsespeed:'l-pulsespeed',dissolve:'l-dissolve',bh:'l-bh',audio:'l-audio',liquid:'l-liquid',glitch:'l-glitch',star:'l-star',rewind:'l-rewind'};
+  const fmt={size:v=>v.toFixed(1),density:v=>Math.round(v),speed:v=>v.toFixed(1),force:v=>v.toFixed(1),gravity:v=>v.toFixed(2),trail:v=>Math.round(v),wave:v=>Math.round(v),pulse:v=>v.toFixed(1),pulsespeed:v=>v.toFixed(1),dissolve:v=>v.toFixed(1),bh:v=>v.toFixed(1),audio:v=>v.toFixed(1),liquid:v=>v.toFixed(1),glitch:v=>v.toFixed(1),star:v=>Math.round(v),rewind:v=>Math.round(v)};
+  Object.keys(labelMap).forEach(k=>{const el=document.getElementById(labelMap[k]);if(el)el.textContent=fmt[k](DEFAULTS.p[k]);});
+  document.querySelectorAll('.tog').forEach(el=>{const k=el.dataset.tog;el.classList.toggle('on',!!S.fx[k]);});
+}
+
+// Mode buttons
+document.querySelectorAll('.mbtn').forEach(btn=>{
+  const m=btn.dataset.mode;
+  btn.addEventListener('mouseenter',()=>setHelp(m));
+  btn.addEventListener('mouseleave',()=>setHelp(S.mode||''));
+  btn.addEventListener('click',()=>{if(P.length)switchMode(m);});
+});
+
+function switchMode(m){
+  if(S.mode==='audio' && m!=='audio') stopAudio();
+  S.paused=false;
+  pbtn.textContent='⏸ Pause';
+  softResetVel(m==='explosion'?0.03:0.08);
+  P.forEach(p=>{p.dust=0;p.spark=0;});
+  rwPlay=false;
+  if(m!=='rewind')rwIdx=0;
+  if(m==='explosion'){
+    S.mode='explosion';
+    const cx=cv.width/2,cy=cv.height/2;
+    P.forEach(p=>{
+      const dx=p.x-cx||0.01,dy=p.y-cy||0.01;
+      const d=Math.sqrt(dx*dx+dy*dy)||1;
+      const str=(Math.random()*5+2.5)*S.p.force;
+      p.vx=dx/d*str;p.vy=dy/d*str;
+    });
+  }else if(m==='rewind'){startRw();S.mode='rewind';}
+  else if(m==='audio'){S.mode='audio';startAudio();}
+  else{S.mode=m;}
+  activMode(m);setHelp(m);
+}
+
+function activMode(m){
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  updBar();
+}
+
+// FX toggles
+document.querySelectorAll('.tog').forEach(el=>{
+  const k=el.dataset.tog;
+  el.addEventListener('mouseenter',()=>setHelp(k));
+  el.addEventListener('mouseleave',()=>setHelp(S.mode||''));
+  el.addEventListener('click',()=>{S.fx[k]=!S.fx[k];el.classList.toggle('on',S.fx[k]);});
+});
+
+// Sliders
+[
+  {id:'s-size',   key:'size',    lbl:'l-size',    fmt:v=>v.toFixed(1)},
+  {id:'s-density',key:'density', lbl:'l-density', fmt:v=>Math.round(v),reb:true},
+  {id:'s-speed',  key:'speed',   lbl:'l-speed',   fmt:v=>v.toFixed(1)},
+  {id:'s-force',  key:'force',   lbl:'l-force',   fmt:v=>v.toFixed(1)},
+  {id:'s-gravity',key:'gravity', lbl:'l-gravity', fmt:v=>v.toFixed(2)},
+  {id:'s-trail',  key:'trail',   lbl:'l-trail',   fmt:v=>Math.round(v)},
+  {id:'s-wave',   key:'wave',    lbl:'l-wave',    fmt:v=>Math.round(v)},
+  {id:'s-pulse', key:'pulse',   lbl:'l-pulse',   fmt:v=>v.toFixed(1)},
+  {id:'s-pulsespeed', key:'pulsespeed', lbl:'l-pulsespeed', fmt:v=>v.toFixed(1)},
+  {id:'s-dissolve', key:'dissolve', lbl:'l-dissolve', fmt:v=>v.toFixed(1)},
+  {id:'s-bh',     key:'bh',      lbl:'l-bh',      fmt:v=>v.toFixed(1)},
+  {id:'s-audio',  key:'audio',   lbl:'l-audio',   fmt:v=>v.toFixed(1)},
+  {id:'s-liquid', key:'liquid',  lbl:'l-liquid',  fmt:v=>v.toFixed(1)},
+  {id:'s-glitch', key:'glitch',  lbl:'l-glitch',  fmt:v=>v.toFixed(1)},
+  {id:'s-star',   key:'star',    lbl:'l-star',    fmt:v=>Math.round(v)},
+  {id:'s-rewind', key:'rewind',  lbl:'l-rewind',  fmt:v=>Math.round(v)},
+].forEach(({id,key,lbl,fmt,reb})=>{
+  const el=document.getElementById(id),ll=document.getElementById(lbl);
+  el.addEventListener('mouseenter',()=>setHelp(key));
+  el.addEventListener('mouseleave',()=>setHelp(S.mode||''));
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);S.p[key]=v;ll.textContent=fmt(v);
+    if(reb&&S.imgData)buildP();
+  });
+});
+
+// Mouse
+const ca=document.getElementById('ca');
+ca.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();S.mouse.x=e.clientX-r.left;S.mouse.y=e.clientY-r.top;
+});
+ca.addEventListener('mouseleave',()=>{S.mouse.x=-9999;S.mouse.y=-9999;});
+ca.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect();
+  S.mouse.x=e.touches[0].clientX-r.left;S.mouse.y=e.touches[0].clientY-r.top;
+},{passive:false});
+ca.addEventListener('touchend',()=>{S.mouse.x=-9999;S.mouse.y=-9999;});
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+ctx.fillStyle='#050a12';
+ctx.fillRect(0,0,cv.width,cv.height);
+window.addEventListener('beforeunload',stopAudio);
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
